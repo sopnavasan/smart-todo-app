@@ -1,65 +1,88 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { Task } from "@/types";
+import { getTasks } from "@/utils/localStorage";
+
+export default function HomePage() {
+  const [tasks, setTasks] = useState<Task[]>([]);
+
+  useEffect(() => {
+    setTasks(getTasks());
+  }, []);
+
+  const total = tasks.length;
+  const completed = useMemo(() => tasks.filter((t) => t.completed).length, [tasks]);
+  const pending = total - completed;
+  const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <section className="mx-auto w-full max-w-6xl px-4 py-10">
+      <div className="text-center">
+        <h1 className="text-5xl font-bold tracking-tight text-slate-900">Smart Todo App</h1>
+        <p className="mt-4 text-lg text-slate-500">
+          Stay organised. Stay productive. One task at a time.
+        </p>
+        <div className="mt-8 flex justify-center gap-4">
+          <Link
+            href="/tasks"
+            className="rounded-lg bg-indigo-600 px-6 py-3 font-medium text-white shadow-sm hover:bg-indigo-700"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            Manage Tasks
+          </Link>
+          <Link
+            href="/signup"
+            className="rounded-lg border border-slate-300 bg-white px-6 py-3 font-medium text-slate-700 hover:bg-slate-50"
           >
-            Documentation
-          </a>
+            Get Started
+          </Link>
         </div>
-      </main>
-    </div>
+      </div>
+
+      <div className="mt-10 grid gap-4 md:grid-cols-3">
+        <article className="rounded-xl border border-indigo-100 bg-indigo-50 p-6 text-center">
+          <p className="text-3xl font-bold text-indigo-700">{total}</p>
+          <p className="mt-1 text-slate-600">Total Tasks</p>
+        </article>
+        <article className="rounded-xl border border-amber-100 bg-amber-50 p-6 text-center">
+          <p className="text-3xl font-bold text-amber-700">{pending}</p>
+          <p className="mt-1 text-slate-600">Pending</p>
+        </article>
+        <article className="rounded-xl border border-emerald-100 bg-emerald-50 p-6 text-center">
+          <p className="text-3xl font-bold text-emerald-700">{completed}</p>
+          <p className="mt-1 text-slate-600">Completed</p>
+        </article>
+      </div>
+
+      <div className="mt-5">
+        <div className="h-2 w-full rounded-full bg-slate-200">
+          <div
+            className="h-2 rounded-full bg-indigo-600 transition-all"
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+        <p className="mt-2 text-right text-sm text-slate-500">Progress: {percent}%</p>
+      </div>
+
+      <div className="mt-8 grid gap-4 md:grid-cols-2">
+        <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="text-lg font-semibold text-slate-900">Add Tasks Quickly</h2>
+          <p className="mt-2 text-slate-500">Type your task and press Enter. Its that simple.</p>
+        </article>
+        <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="text-lg font-semibold text-slate-900">Filter with Ease</h2>
+          <p className="mt-2 text-slate-500">Switch between All, Pending, and Completed views.</p>
+        </article>
+        <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="text-lg font-semibold text-slate-900">Saved Automatically</h2>
+          <p className="mt-2 text-slate-500">All your tasks are stored in localStorage.</p>
+        </article>
+        <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="text-lg font-semibold text-slate-900">Fully Responsive</h2>
+          <p className="mt-2 text-slate-500">Works beautifully on desktop, tablet, and mobile.</p>
+        </article>
+      </div>
+    </section>
   );
 }
